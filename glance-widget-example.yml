@@ -1,0 +1,27 @@
+- type: custom-api
+  title: Bandwidth Usage
+  cache: 1m
+  url: http://localhost:9191/vnstat
+  template: |
+    {{ $rx := .JSON.Float "today_rx_gb" }}
+    {{ $tx := .JSON.Float "today_tx_gb" }}
+    {{ $total := add $rx $tx }}
+    {{ $rxPct := div (mul $rx 100) $total }}
+    {{ $txPct := div (mul $tx 100) $total }}
+    {{ $totalStr := "" }}
+    {{ if ge $total 1000.0 }}{{ $totalStr = printf "%.2f TB" (div $total 1000) }}{{ else }}{{ $totalStr = printf "%.2f GB" $total }}{{ end }}
+    {{ $rxStr := "" }}
+    {{ if ge $rx 1000.0 }}{{ $rxStr = printf "%.2f TB" (div $rx 1000) }}{{ else }}{{ $rxStr = printf "%.2f GB" $rx }}{{ end }}
+    {{ $txStr := "" }}
+    {{ if ge $tx 1000.0 }}{{ $txStr = printf "%.2f TB" (div $tx 1000) }}{{ else }}{{ $txStr = printf "%.2f GB" $tx }}{{ end }}
+    <div style="background-color:var(--color-widget-background-highlight);border-radius:12px;padding:14px 16px">
+      <div style="font-size:12px;color:var(--color-text-base);margin-bottom:8px">{{ $totalStr }} used</div>
+      <div style="background:#333;border-radius:4px;height:8px;overflow:hidden;display:flex;margin-bottom:10px">
+        <div style="background:#8b5cf6;width:{{ printf "%.1f" $rxPct }}%"></div>
+        <div style="background:#3b82f6;width:{{ printf "%.1f" $txPct }}%"></div>
+      </div>
+      <div style="display:flex;gap:16px;font-size:0.8em;font-weight:600">
+        <span><span style="color:#8b5cf6">●</span> RX {{ $rxStr }}</span>
+        <span><span style="color:#3b82f6">●</span> TX {{ $txStr }}</span>
+      </div>
+    </div>
